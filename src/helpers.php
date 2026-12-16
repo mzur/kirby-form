@@ -1,7 +1,7 @@
 <?php
 
 use Kirby\Toolkit\V;
-use Kirby\Toolkit\F;
+use Kirby\Filesystem\F;
 use Jevets\Kirby\Form;
 
 if (!function_exists('csrf_field')) {

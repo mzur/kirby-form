@@ -30,7 +30,7 @@ Install with composer:
 ```bash
 # Kirby 2
 composer require mzur/kirby-form:^1.0
-# Kirby 3
+# Kirby 3 and newer
 composer require mzur/kirby-form:^2.0
 ```
 
