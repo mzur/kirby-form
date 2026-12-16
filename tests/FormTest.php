@@ -17,6 +17,7 @@ class FormTest extends TestCase
     {
         unset($_POST['csrf_token']);
         unset($_SERVER['HTTP_X_CSRF']);
+        parent::tearDown();
     }
 
     public function testData()
