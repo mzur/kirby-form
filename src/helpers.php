@@ -1,7 +1,6 @@
 <?php
 
 use Kirby\Toolkit\V;
-use Kirby\Toolkit\F;
 use Jevets\Kirby\Form;
 
 if (!function_exists('csrf_field')) {
@@ -26,6 +25,12 @@ if (!function_exists('csrf_field')) {
 }
 
 if (class_exists(V::class)) {
+    // Kirby\Filesystem\F was introduced in Kirby 3.6 and Kirby\Toolkit\F was removed in
+    // Kirby 4, so pick whichever exists to support both.
+    $F = class_exists(\Kirby\Filesystem\F::class)
+        ? \Kirby\Filesystem\F::class
+        : \Kirby\Toolkit\F::class;
+
     // Extended validation rules for file uploads.
     V::$validators['file'] = function ($value) {
         return is_array($value) &&
@@ -49,7 +54,7 @@ if (class_exists(V::class)) {
             (($value['size'] <= $size * 1000) || $value['error'] === UPLOAD_ERR_NO_FILE);
     };
 
-    V::$validators['mime'] = function ($value, $allowed) {
+    V::$validators['mime'] = function ($value, $allowed) use ($F) {
         if (!is_array($allowed)) {
             $allowed = array_slice(func_get_args(), 1);
         }
@@ -63,12 +68,12 @@ if (class_exists(V::class)) {
           }
         }
         if (isset($name)) {
-          return in_array(F::mime($name), $allowed);
+          return in_array($F::mime($name), $allowed);
         }
         return false;
     };
 
-    V::$validators['image'] = function ($value) {
+    V::$validators['image'] = function ($value) use ($F) {
         if (is_string($value)) {
           $name = $value;
         } elseif (is_array($value) && array_key_exists('tmp_name', $value)  && array_key_exists('error', $value)) {
@@ -79,8 +84,11 @@ if (class_exists(V::class)) {
           }
         }
         if (isset($name)) {
-          return F::type($name) === 'image';
+          return $F::type($name) === 'image';
         }
         return false;
     };
+
+    // Don't leak the variable into the global scope if this file is included directly.
+    unset($F);
 }

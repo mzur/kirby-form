@@ -3,7 +3,6 @@
 namespace Jevets\Kirby\Form\Tests;
 
 use Jevets\Kirby\Form;
-use Mzur\Kirby\DefuseSession\Defuse;
 use Jevets\Kirby\Exceptions\TokenMismatchException;
 
 class FormTest extends TestCase
@@ -18,6 +17,7 @@ class FormTest extends TestCase
     {
         unset($_POST['csrf_token']);
         unset($_SERVER['HTTP_X_CSRF']);
+        parent::tearDown();
     }
 
     public function testData()
@@ -187,7 +187,7 @@ class FormTest extends TestCase
     public function testValidateCsrfException()
     {
         unset($_POST['csrf_token']);
-        Defuse::defuse(['options' => ['debug' => true]]);
+        $this->newApp(['debug' => true]);
         csrf();
         $form = new Form;
         $this->expectException(TokenMismatchException::class);
@@ -197,7 +197,7 @@ class FormTest extends TestCase
     public function testValidateCsrfExceptionNoDebug()
     {
         unset($_POST['csrf_token']);
-        Defuse::defuse(['options' => ['debug' => false]]);
+        $this->newApp(['debug' => false]);
         csrf();
         $form = new Form;
         $this->assertFalse($form->validates());
@@ -213,7 +213,7 @@ class FormTest extends TestCase
     public function testValidateCsrfMissingDebug()
     {
         unset($_POST['csrf_token']);
-        Defuse::defuse(['options' => ['debug' => true]]);
+        $this->newApp(['debug' => true]);
         $form = new Form;
         $this->expectException(TokenMismatchException::class);
         $form->validates();
@@ -297,10 +297,10 @@ class FormTest extends TestCase
     public function testSetData()
     {
         $_POST['titles'] = ['abc'];
-        $this->form = new Form(['titles' => []]);
-        $this->assertEquals(['abc'], $this->form->data('titles'));
-        $this->form->data('titles', []);
-        $this->assertEquals([], $this->form->data('titles'));
+        $form = new Form(['titles' => []]);
+        $this->assertEquals(['abc'], $form->data('titles'));
+        $form->data('titles', []);
+        $this->assertEquals([], $form->data('titles'));
     }
 }
 
